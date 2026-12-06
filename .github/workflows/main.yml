@@ -31,7 +31,22 @@ jobs:
 
       - name: Build project
         run: npm run build
+        
+      - name: Upload Build Artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nodejs-build-files
+          path: |
+            dist/
+            package.json
+            package-lock.json
+          retention-days: 7 # Automatically deletes the artifact after 7 days (default is 90)
+          if-no-files-found: error # Fails the step if 'dist/' wasn't created
 
+      - name: Notify on Build Failure
+        if: failure()
+        run: echo "Build failed! Check logs before merging."
   # Job 2: Runs in parallel with 'build' to scan for security vulnerabilities
   codeql-security:
     name: CodeQL Security Analysis
