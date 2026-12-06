@@ -1,12 +1,13 @@
-name: React Build and Artifact
+name: Node.js Build and Artifact Pipeline
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
   pull_request:
     branches: [ main ]
 
 jobs:
+  # JOB 1: Build the app and upload artifacts
   build:
     runs-on: ubuntu-latest
 
@@ -18,20 +19,33 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
+          cache: 'npm' # Caches ~/.npm for faster installs
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build React application
-        run: npm run build
-        env:
-          CI: false # Prevents minor ESLint warnings from failing the build (optional)
+      - name: Build application
+        run: npm run build # Assumes your package.json outputs to dist/ or build/
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: react-build-files
-          path: build/ # react-scripts outputs to 'build/', not 'dist/'
+          name: nodejs-build-files
+          path: build/
           retention-days: 7
           if-no-files-found: error
+
+  # JOB 2: Download the artifact on a fresh runner (e.g., for testing or deployment)
+  verify-or-deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: nodejs-build-files
+          path: ./release-files # Extracts files into this folder on the runner
+
+      - name: Verify extracted files
+        run: ls -la ./release-files
