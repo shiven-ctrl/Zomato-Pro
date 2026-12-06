@@ -2,9 +2,9 @@ name: Build and CodeQL Security Scan
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master]
   pull_request:
-    branches: [ main ]
+    branches: [ master ]
 
 # Top-level permissions restricted by default; granted per job below
 permissions: {}
