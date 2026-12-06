@@ -10,7 +10,7 @@ on:
 permissions: {}
 
 jobs:
-  # Job 1: Builds the Node.js application
+  # Job 1: Builds the Node.js application ok
   build:
     name: Build Node.js App
     runs-on: ubuntu-slim
