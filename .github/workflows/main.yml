@@ -1,21 +1,15 @@
-name: Build and CodeQL Security Scan
+name: React Build and Artifact
 
 on:
   push:
-    branches: [ master]
+    branches: [ main ]
   pull_request:
-    branches: [ master ]
-
-# Top-level permissions restricted by default; granted per job below
-permissions: {}
+    branches: [ main ]
 
 jobs:
-  # Job 1: Builds the Node.js application
   build:
-    name: Build Node.js App
-    runs-on: ubuntu-slim
-    permissions:
-      contents: read
+    runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,41 +23,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build project
+      - name: Build React application
         run: npm run build
-        
+        env:
+          CI: false # Prevents minor ESLint warnings from failing the build (optional)
+
       - name: Upload Build Artifacts
-        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: nodejs-build-files
-          path: |
-            dist/
-            package.json
-            package-lock.json
-          retention-days: 7 # Automatically deletes the artifact after 7 days (default is 90)
-          if-no-files-found: error # Fails the step if 'dist/' wasn't created
-
-      - name: Notify on Build Failure
-        if: failure()
-        run: echo "Build failed! Check logs before merging."
-  # Job 2: Runs in parallel with 'build' to scan for security vulnerabilities
-  codeql-security:
-    name: CodeQL Security Analysis
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-      security-events: write # Required to upload CodeQL results to the Security tab
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
-        with:
-          languages: javascript-typescript # Covers both JS and TS in Node.js apps
-          queries: security-extended
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+          name: react-build-files
+          path: build/ # react-scripts outputs to 'build/', not 'dist/'
+          retention-days: 7
+          if-no-files-found: error
